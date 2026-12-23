@@ -106,3 +106,10 @@ test("rules: unreadable pages get sensible titles", () => {
   const slug = enrichWithRules({ kind: "link", url: "https://blog.test/posts/best-oled-monitors-2026", domain: "blog.test", userText: null, page: emptyMetadata() });
   assert.equal(slug.title, "Best oled monitors 2026");
 });
+
+test("parseHtmlMetadata copes with extremely nested pages", () => {
+  const html = `<title>Deep</title>${"<div>".repeat(20_000)}hello`;
+  const m = parseHtmlMetadata(html, "https://example.com/");
+  assert.equal(m.title, "Deep");
+  assert.equal(m.textSample, "hello");
+});
