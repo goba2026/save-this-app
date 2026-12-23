@@ -8,10 +8,11 @@
     "predev": "npm run db:migrate --silent",
     "build": "next build",
     "prebuild": "npm run db:migrate --silent",
+    "build:demo": "node demo/build.mjs",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --conditions=react-server --import tsx --test \"src/**/*.test.ts\"",
+    "test": "node --conditions=react-server --import tsx --test \"src/**/*.test.ts\" \"demo/*.test.ts\"",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
     "db:studio": "drizzle-kit studio"

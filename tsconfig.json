@@ -19,6 +19,7 @@
       }
     ],
     "paths": {
+      "@/demo/*": ["./demo/*"],
       "@/*": ["./src/*"]
     }
   },
@@ -30,5 +31,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", ".demo-build", "demo/out", "demo/overlay"]
 }

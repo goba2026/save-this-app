@@ -2,6 +2,8 @@
 
 A personal, searchable second brain for things you find online. Paste a link or a thought, and it's saved, classified and tagged automatically, ready to find later.
 
+**[Try the demo](https://goba2026.github.io/save-this-app/)** in your browser. It has a sample library, so there is nothing to install or sign up for. It can't read web pages, use AI or share lists; your own copy can.
+
 ![Save This showing a sample library](docs/screenshot.png)
 
 Each person runs their own private copy. To put yours online, see [Deploying](#deploying-so-it-works-on-your-phone).
@@ -59,6 +61,7 @@ If the key is missing, invalid, or the AI call fails, items are still saved usin
 | --- | --- |
 | `npm run dev` | Run the app locally |
 | `npm test` | Run the automated tests |
+| `npm run build:demo` | Create the public demo in `demo/out` |
 | `npm run typecheck` | Check the code for type errors |
 | `npm run lint` | Check the code for common mistakes |
 | `npm run db:studio` | Browse the database in your web browser |
@@ -83,6 +86,7 @@ src/
     items/             Database queries, validation
     auth.ts            Password, login sessions and the iPhone access token
   proxy.ts             Blocks every request that isn't signed in (when a password is set)
+demo/                  The public demo: sample library kept in the browser, no server
 drizzle/               Database migrations (generated)
 data/                  Your local database (not committed to git)
 ```
