@@ -18,7 +18,7 @@ Personal "save anything" library. Next.js App Router + TypeScript + Tailwind v4,
 - Shared Claude client/model: `lib/anthropic.ts`. Builds on Vercel fail fast if `DATABASE_URL` or `APP_PASSWORD` is missing (`src/db/migrate.ts`).
 - Links: `lib/ingest/page-details.ts` merges the page's metadata, oEmbed (YouTube/TikTok/X/Vimeo/Spotify/Reddit) and Google/Apple Maps URL parsing. URLs are cleaned of tracking params (`cleanUrl`) and de-duplicated on save.
 - Items also have `notes`, `status` (`lib/item-status.ts`) and collections (`collections` + `item_collections` tables). Deletes are delayed client-side for undo.
-- Views: list / gallery (`components/item-card.tsx`) / map (`components/library/map-view.tsx`, Leaflet + CARTO tiles, loaded client-only). Layout is remembered in the `save-this-layout` cookie (`lib/layout.ts`).
+- Views: list / gallery (`components/item-card.tsx`) / map (`components/library/map-view.tsx`, Leaflet + OpenStreetMap tiles, loaded client-only). Layout is remembered in the `save-this-layout` cookie (`lib/layout.ts`).
 - Places: coordinates live in `metadata.latitude/longitude` (strings). Addresses are geocoded with Nominatim (`lib/ingest/geocode.ts`, throttled to 1 req/s).
 - Import: files are parsed in the browser (`lib/import/parse.ts`) and sent in batches to `POST /api/import` (`lib/import/run.ts`).
 - Sharing: `collections.share_token` → public read-only page `/s/[token]` (excluded from the proxy; strips notes/status/favorites). Bulk actions: `POST /api/items/bulk`. Bookmarklet target: `/save?url=`.
