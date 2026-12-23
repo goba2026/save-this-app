@@ -10,6 +10,15 @@ Each person runs their own private copy. To put yours online, see [Deploying](#d
 
 You need [Node.js](https://nodejs.org) 22.
 
+**1. Get the code.** Click the green **Code** button at the top of this GitHub page, choose **Download ZIP**, and unzip it. Then open a terminal in the unzipped folder (on a Mac: type `cd ` with a space, drag the folder into the Terminal window, and press Enter). If you use Git, run this instead:
+
+```bash
+git clone https://github.com/goba2026/save-this-app.git
+cd save-this-app
+```
+
+**2. Start the app.** In that same terminal:
+
 ```bash
 npm install      # first time only: downloads the libraries the app uses
 npm run dev      # starts the app
