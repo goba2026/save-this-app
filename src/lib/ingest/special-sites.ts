@@ -1,4 +1,4 @@
-import * as cheerio from "cheerio";
+import { findFirst, parseHtml, textOf } from "./html";
 
 // Extra handling for sites that don't share good details with regular page fetching.
 
@@ -39,9 +39,9 @@ export function parseOEmbed(json: Record<string, unknown>): OEmbedData {
   let text: string | null = null;
   const html = str(json.html);
   if (html) {
-    const $ = cheerio.load(html);
     // X embeds put the post text in the first paragraph of a blockquote.
-    text = $("blockquote p").first().text().replace(/\s+/g, " ").trim() || null;
+    const post = findFirst(parseHtml(html), "blockquote p");
+    text = (post ? textOf([post]) : "").replace(/\s+/g, " ").trim() || null;
   }
   return {
     title: str(json.title),
