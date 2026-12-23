@@ -4,28 +4,23 @@ import { useEffect, useMemo, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { LocateFixedIcon, MapPinOffIcon } from "lucide-react";
-import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { itemCoordinates } from "@/lib/items/location";
 import type { Item } from "@/lib/items/types";
 
-// Clean, minimal map styles from CARTO (free, built on OpenStreetMap data).
-const TILES = {
-  light: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-  dark: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-};
-const ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+// OpenStreetMap's own map images: free, with no key or account. Their rules
+// (https://operations.osmfoundation.org/policies/tiles/) ask for this exact address,
+// the visible credit below, and the Referer header. Dark mode is done in globals.css.
+const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 const NYC: L.LatLngTuple = [40.7359, -73.9911];
 
 export default function MapView({ items, onOpen }: { items: Item[]; onOpen: (item: Item) => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const tilesRef = useRef<L.TileLayer | null>(null);
   const markersRef = useRef<L.LayerGroup | null>(null);
   const meRef = useRef<L.CircleMarker | null>(null);
   const onOpenRef = useRef(onOpen);
-  const { resolvedTheme } = useTheme();
 
   useEffect(() => {
     onOpenRef.current = onOpen;
@@ -44,6 +39,11 @@ export default function MapView({ items, onOpen }: { items: Item[]; onOpen: (ite
     if (!containerRef.current || mapRef.current) return;
     const map = L.map(containerRef.current, { zoomControl: false, attributionControl: true }).setView(NYC, 12);
     L.control.zoom({ position: "bottomright" }).addTo(map);
+    L.tileLayer(TILES, {
+      attribution: ATTRIBUTION,
+      maxZoom: 19,
+      referrerPolicy: "strict-origin-when-cross-origin",
+    }).addTo(map);
     markersRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
     return () => {
@@ -51,18 +51,6 @@ export default function MapView({ items, onOpen }: { items: Item[]; onOpen: (ite
       mapRef.current = null;
     };
   }, []);
-
-  // Match the map style to light/dark mode.
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    tilesRef.current?.remove();
-    tilesRef.current = L.tileLayer(resolvedTheme === "dark" ? TILES.dark : TILES.light, {
-      attribution: ATTRIBUTION,
-      subdomains: "abcd",
-      maxZoom: 20,
-    }).addTo(map);
-  }, [resolvedTheme]);
 
   // Show a pin for each item with a location, and zoom to fit them.
   useEffect(() => {

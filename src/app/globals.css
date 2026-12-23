@@ -120,3 +120,5 @@
 }
 .map-tooltip::before { display: none; }
 .leaflet-container { font-family: var(--font-geist-sans), system-ui, sans-serif; background: var(--muted); }
+/* The map images only come in a light style, so darken them (not the pins) in dark mode. */
+.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.5); }
