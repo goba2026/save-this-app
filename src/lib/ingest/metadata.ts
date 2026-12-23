@@ -1,4 +1,5 @@
-import * as cheerio from "cheerio";
+import type { Document } from "domhandler";
+import { attr, findAll, parseHtml, removeAll, textOf } from "./html";
 
 export interface PageMetadata {
   /** Where the link ended up after redirects (e.g. short links). */
@@ -104,29 +105,30 @@ function absolute(href: string | undefined, base: string): string | null {
 }
 
 export function parseHtmlMetadata(html: string, pageUrl: string): PageMetadata {
-  const $ = cheerio.load(html);
+  const doc = parseHtml(html);
   const meta = (...keys: string[]) => {
     for (const key of keys) {
-      const value = $(`meta[property="${key}"], meta[name="${key}"]`).first().attr("content");
+      const value = attr(doc, `meta[property="${key}"], meta[name="${key}"]`, "content");
       if (value?.trim()) return value;
     }
     return undefined;
   };
 
-  const { schemaTypes, facts } = parseJsonLd($);
+  const { schemaTypes, facts } = parseJsonLd(doc);
 
   const iconHref =
-    $('link[rel="icon"][sizes="32x32"]').attr("href") ??
-    $('link[rel="icon"]').attr("href") ??
-    $('link[rel="shortcut icon"]').attr("href") ??
-    $('link[rel="apple-touch-icon"]').attr("href");
+    attr(doc, 'link[rel="icon"][sizes="32x32"]', "href") ??
+    attr(doc, 'link[rel="icon"]', "href") ??
+    attr(doc, 'link[rel="shortcut icon"]', "href") ??
+    attr(doc, 'link[rel="apple-touch-icon"]', "href");
 
-  $("script, style, noscript, svg, nav, footer, header").remove();
-  const bodyText = clean($("main").text() || $("article").text() || $("body").text(), 3000);
+  removeAll(doc, "script, style, noscript, svg, nav, footer, header");
+  const text = (selector: string) => textOf(findAll(doc, selector));
+  const bodyText = clean(text("main") || text("article") || text("body"), 3000);
 
   return {
     finalUrl: pageUrl,
-    title: clean(meta("og:title", "twitter:title") ?? $("title").first().text(), 300),
+    title: clean(meta("og:title", "twitter:title") ?? textOf(findAll(doc, "title").slice(0, 1)), 300),
     description: clean(meta("og:description", "twitter:description", "description"), 600),
     siteName: clean(meta("og:site_name", "application-name"), 100),
     faviconUrl: absolute(iconHref, pageUrl) ?? defaultFavicon(pageUrl),
@@ -145,7 +147,7 @@ export function parseHtmlMetadata(html: string, pageUrl: string): PageMetadata {
 
 type JsonLdNode = Record<string, unknown>;
 
-function parseJsonLd($: cheerio.CheerioAPI) {
+function parseJsonLd(doc: Document) {
   const schemaTypes = new Set<string>();
   const facts: Record<string, string> = {};
 
@@ -186,13 +188,13 @@ function parseJsonLd($: cheerio.CheerioAPI) {
     }
   };
 
-  $('script[type="application/ld+json"]').each((_, el) => {
+  for (const el of findAll(doc, 'script[type="application/ld+json"]')) {
     try {
-      visit(JSON.parse($(el).text()));
+      visit(JSON.parse(textOf([el])));
     } catch {
       // Ignore malformed JSON-LD — it's common on the web.
     }
-  });
+  }
 
   for (const key of Object.keys(facts)) if (!facts[key]) delete facts[key];
   return { schemaTypes: [...schemaTypes], facts };
