@@ -6,7 +6,7 @@ const PREVIEW_CRAWLER_USER_AGENT = "facebookexternalhit/1.1 (+http://www.faceboo
 const CRAWLER_FRIENDLY = /(^|\.)(instagram\.com|threads\.net|facebook\.com)$/;
 
 // Titles some sites return instead of the real one when they block regular fetching.
-const GENERIC_TITLES = /^(instagram|tiktok.*|x|twitter|facebook|log ?in.*|sign ?in.*|just a moment.*|access denied|attention required.*)$/i;
+const GENERIC_TITLES = /^(instagram|threads|tiktok.*|x|twitter|facebook|log ?in.*|sign ?in.*|just a moment.*|access denied|attention required.*)$/i;
 
 function isUseful(page: PageMetadata) {
   return Boolean(page.title && !GENERIC_TITLES.test(page.title.trim()));
@@ -15,13 +15,15 @@ function isUseful(page: PageMetadata) {
 /** Collects everything we can learn about a link from the page, embed services and map links. */
 export async function gatherPageDetails(url: string): Promise<PageMetadata> {
   const host = new URL(url).hostname.toLowerCase();
-  const [fetched, oembed] = await Promise.all([fetchMetadata(url), fetchOEmbed(url)]);
+  const previewFirst = CRAWLER_FRIENDLY.test(host);
+  const [fetched, oembed] = await Promise.all([
+    previewFirst ? fetchMetadata(url, PREVIEW_CRAWLER_USER_AGENT) : fetchMetadata(url),
+    fetchOEmbed(url),
+  ]);
   let page = fetched;
 
-  if (!isUseful(page) && CRAWLER_FRIENDLY.test(host)) {
-    const retry = await fetchMetadata(url, PREVIEW_CRAWLER_USER_AGENT);
-    if (isUseful(retry)) page = retry;
-  }
+  // Refused as a link preview: read the page like a browser, and keep that result either way.
+  if (previewFirst && !isUseful(page)) page = await fetchMetadata(url);
   if (!isUseful(page)) page = { ...page, title: null };
 
   if (oembed) {
