@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  importEntrySchema,
   parseBookmarksHtml,
   parseCsv,
   parseImportFile,
@@ -9,6 +8,7 @@ import {
   parsePlainLinks,
   parseSavedPlacesJson,
 } from "../import/parse";
+import { importEntrySchema } from "../import/schema";
 import { itemCoordinates, mapsLink } from "../items/location";
 import { bulkActionSchema } from "../items/types";
 

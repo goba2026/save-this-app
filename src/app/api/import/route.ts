@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { rejectUnauthorized } from "@/lib/auth";
-import { importEntrySchema } from "@/lib/import/parse";
 import { importEntries } from "@/lib/import/run";
+import { importEntrySchema } from "@/lib/import/schema";
 
 // The browser sends imports in small batches so each request finishes quickly.
 const MAX_BATCH = 10;

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { XIcon } from "lucide-react";
-import { normalizeTags } from "@/lib/items/types";
+import { normalizeTags } from "@/lib/items/tags";
 
 export function TagInput({ value, onChange, id }: { value: string[]; onChange: (tags: string[]) => void; id?: string }) {
   const [draft, setDraft] = useState("");

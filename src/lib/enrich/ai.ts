@@ -3,7 +3,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { AI_MODEL, anthropic } from "@/lib/anthropic";
 import { ITEM_TYPES, ITEM_TYPE_IDS } from "@/lib/item-types";
-import { normalizeTags } from "@/lib/items/types";
+import { normalizeTags } from "@/lib/items/tags";
 import type { Enricher, Enrichment, EnrichmentInput } from "./types";
 
 // The exact JSON shape we ask Claude to return.
