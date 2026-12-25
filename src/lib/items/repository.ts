@@ -19,6 +19,10 @@ const SEARCHABLE_COLUMNS = [
   items.type,
 ];
 
+function itemFrom(row: ItemRow, collectionIds: string[]): Item {
+  return { ...row, collectionIds, createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString() };
+}
+
 /** Converts database rows to Items, looking up which collections each one is in. */
 async function toItems(rows: ItemRow[]): Promise<Item[]> {
   if (rows.length === 0) return [];
@@ -29,12 +33,7 @@ async function toItems(rows: ItemRow[]): Promise<Item[]> {
   const byItem = new Map<string, string[]>();
   for (const link of links) byItem.set(link.itemId, [...(byItem.get(link.itemId) ?? []), link.collectionId]);
 
-  return rows.map((row) => ({
-    ...row,
-    collectionIds: byItem.get(row.id) ?? [],
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
-  }));
+  return rows.map((row) => itemFrom(row, byItem.get(row.id) ?? []));
 }
 
 async function toItem(row: ItemRow | undefined): Promise<Item | null> {
@@ -124,7 +123,8 @@ export async function insertItem(
     .insert(items)
     .values({ ...data, id: crypto.randomUUID(), createdAt, updatedAt: new Date() })
     .returning();
-  return (await toItem(row))!;
+  // A brand-new id can't be in any list yet, so there is nothing to look up.
+  return itemFrom(row, []);
 }
 
 export async function updateItem(
