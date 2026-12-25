@@ -5,7 +5,7 @@ import { emptyMetadata, gatherPageDetails } from "@/lib/ingest/page-details";
 import { cleanUrl, domainOf } from "@/lib/ingest/parse-input";
 import { parseMapsUrl } from "@/lib/ingest/special-sites";
 import { addToCollections, findItemByUrl, findOrCreateCollection, insertItem } from "@/lib/items/repository";
-import { normalizeTags } from "@/lib/items/types";
+import { normalizeTags } from "@/lib/items/tags";
 import type { ImportEntry } from "./parse";
 
 export type ImportOutcome = "added" | "duplicate" | "failed";

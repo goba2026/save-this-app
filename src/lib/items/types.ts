@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ITEM_STATUS_IDS, type ItemStatus } from "@/lib/item-status";
 import { ITEM_TYPE_IDS, type ItemType } from "@/lib/item-types";
+import { normalizeTags } from "@/lib/items/tags";
 import type { EnrichmentSource, ItemKind } from "@/db/schema";
 
 /** The shape of an item as sent to the browser (dates as ISO strings). */
@@ -47,17 +48,6 @@ export interface ItemFilters {
   favorite?: boolean;
   status?: ItemStatus;
   collection?: string;
-}
-
-export const MAX_TAGS = 12;
-
-export function normalizeTags(tags: readonly string[]): string[] {
-  const seen = new Set<string>();
-  for (const raw of tags) {
-    const tag = raw.trim().replace(/^#/, "").replace(/\s+/g, " ").toLowerCase().slice(0, 40);
-    if (tag) seen.add(tag);
-  }
-  return [...seen].slice(0, MAX_TAGS);
 }
 
 export const createItemSchema = z.object({

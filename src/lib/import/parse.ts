@@ -1,42 +1,11 @@
-import { z } from "zod";
-import { ITEM_STATUS_IDS, isItemStatus } from "@/lib/item-status";
-import { ITEM_TYPE_IDS, isItemType } from "@/lib/item-types";
+import { isItemStatus } from "@/lib/item-status";
+import { isItemType } from "@/lib/item-types";
+import type { ImportEntry } from "./schema";
 
 // Reads files exported from other apps into a common list of things to import.
 // Runs in the browser, so large files are never uploaded in one go.
 
-export const importEntrySchema = z.object({
-  url: z.string().url().max(4000).optional(),
-  title: z.string().max(500).optional(),
-  note: z.string().max(5000).optional(),
-  /** Folder or list the entry came from; can become a list in Save This. */
-  folder: z.string().max(100).optional(),
-  address: z.string().max(500).optional(),
-  latitude: z.number().min(-90).max(90).optional(),
-  longitude: z.number().min(-180).max(180).optional(),
-  /** Present when restoring a Save This backup: the item is stored exactly as it was. */
-  restore: z
-    .object({
-      kind: z.enum(["link", "note"]),
-      originalText: z.string().max(20_000).nullable(),
-      summary: z.string().max(2000).nullable(),
-      description: z.string().max(2000).nullable(),
-      domain: z.string().max(300).nullable(),
-      faviconUrl: z.string().max(4000).nullable(),
-      imageUrl: z.string().max(4000).nullable(),
-      type: z.enum(ITEM_TYPE_IDS),
-      tags: z.array(z.string().max(60)).max(50),
-      metadata: z.record(z.string(), z.unknown()),
-      notes: z.string().max(5000).nullable(),
-      status: z.enum(ITEM_STATUS_IDS).nullable(),
-      favorite: z.boolean(),
-      createdAt: z.string().max(40),
-      lists: z.array(z.string().max(100)).max(100),
-    })
-    .optional(),
-});
-
-export type ImportEntry = z.infer<typeof importEntrySchema>;
+export type { ImportEntry };
 
 export type ImportFormat = "bookmarks" | "google-maps-csv" | "google-maps-json" | "save-this-backup" | "links";
 

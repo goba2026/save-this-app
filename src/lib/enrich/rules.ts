@@ -1,5 +1,5 @@
 import { getItemTypeLabel, type ItemType } from "@/lib/item-types";
-import { normalizeTags } from "@/lib/items/types";
+import { normalizeTags } from "@/lib/items/tags";
 import type { Enricher, Enrichment, EnrichmentInput } from "./types";
 
 // Known sites → type. Matched against the end of the domain, so "m.youtube.com" matches "youtube.com".
